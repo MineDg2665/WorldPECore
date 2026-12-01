@@ -298,7 +298,7 @@ class PocketMinecraftServer{
 			if(($this->api instanceof ServerAPI) === true){
 				if(($this->api->chat instanceof ChatAPI) === true){
 					$this->api->chat->send(false, "Stopping server...");
-					self::$_tmp = new StopMessageThread($this, $this->extraprops->get("discord-pretty-format") ? "> # SERVER STATUS:\n > **_Offline_ 🔴!**" : "[INFO] Stopping server...");
+					self::$_tmp = new StopMessageThread($this, $this->extraprops->get("discord-pretty-format") ? "> # SERVER STATUS:\n >**_Offline_ 🔴!**" : "[INFO] Stopping server...");
 				}
 			}
 			$this->stop = true;
