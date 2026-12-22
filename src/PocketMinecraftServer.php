@@ -116,6 +116,7 @@ class PocketMinecraftServer{
 			"enable-light-updates" => self::$ENABLE_LIGHT_UPDATES,
 			"min-block-breaking-progress" => self::$BLOCK_BREAKING_PROGRESS,
 			"limit-ack-packets" => MinecraftInterface::$LIMIT_ACKS,
+			"max-chunks-in-queue" => Player::$maxChunksInQueue,
 			"multiprotocol" => self::$MULTIPROTOCOL,
 		], comments: [
 			"min-block-breaking-progress" => [
@@ -154,6 +155,10 @@ class PocketMinecraftServer{
 				"Prevents players from sending too many ACK/NACK packets if enabled",
 				"Disabling this settings may result in server getting crashed/frozen if someone sends ack packet with a lot of sequences"
 			],
+			"max-chunks-in-queue" => [
+				"Max amount of chunks that can be sent to a player at the same time.",
+				"Higher values should make the world loading less dependent on ping."
+			],
 			"multiprotocol" => [
 				"Allows clients with different protocol versions to join (MCPE 0.3.0-0.8.1).",
 				"When disabled only MCPE 0.8.1 is accepted."
@@ -175,6 +180,7 @@ class PocketMinecraftServer{
 		Explosion::$enableExplosions = $this->extraprops->get("enable-explosions");
 		NetherReactorBlock::$enableReactor = $this->extraprops->get("enable-nether-reactor");
 		MinecraftInterface::$LIMIT_ACKS = $this->extraprops->get("limit-ack-packets");
+		Player::$maxChunksInQueue = max(1, (int) $this->extraprops->get("max-chunks-in-queue"));
 		self::$MULTIPROTOCOL = $this->extraprops->get("multiprotocol");
 		if(self::$TICKING_MODE == self::TICK_F20TPS){
 			ConsoleAPI::warn("Forcing 20 tps. This may result in higher CPU usage!");
@@ -568,8 +574,8 @@ class PocketMinecraftServer{
 				while($packet = $this->interface->readPacket()){
 					if($packet instanceof Packet) {
 						$this->packetHandler($packet);
-						if(++$packetcnt > self::$PACKET_READING_LIMIT){
-							ConsoleAPI::warn("Reading more than ".self::$PACKET_READING_LIMIT." packets per tick! Forcing ticking!");
+						if(++$packetcnt > self::$PACKET_READING_LIMIT && ($this->lastTick <= (microtime(true) - 0.05))){
+							ConsoleAPI::warn("Reading more than ".self::$PACKET_READING_LIMIT." packets per tick ($packetcnt)! Forcing ticking!");
 							break;
 						}
 					}
@@ -585,7 +591,7 @@ class PocketMinecraftServer{
 				if($packet instanceof Packet){
 					$this->packetHandler($packet);
 					$lastLoop = 0;
-					if(++$packetcnt > self::$PACKET_READING_LIMIT){
+					if(++$packetcnt > self::$PACKET_READING_LIMIT && ($this->lastTick <= (microtime(true) - 0.05))){
 						ConsoleAPI::warn("Reading more than ".self::$PACKET_READING_LIMIT." packets per tick! Forcing ticking!");
 					}else{
 						goto startReadingAgain;
