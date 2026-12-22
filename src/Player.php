@@ -4004,10 +4004,8 @@ class Player{
 						for($count = $start; $count <= $end; ++$count){
 							if(isset($this->packetAlwaysRecoverQueue[$count])){
 								$this->resendQueue[$count] = $this->packetAlwaysRecoverQueue[$count];
-								$this->resendQueue[$count]->incrementAllowedAck = false;
 							}else if(isset($this->recoveryQueue[$count])){
 								$this->resendQueue[$count] = $this->recoveryQueue[$count];
-								$this->resendQueue[$count]->incrementAllowedAck = false;
 								$this->lag[] = $time - $this->recoveryQueue[$count]->sendtime;
 								unset($this->recoveryQueue[$count]);
 							}else{ //lost and wont be recovered

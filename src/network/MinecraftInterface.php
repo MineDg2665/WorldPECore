@@ -145,9 +145,7 @@ class MinecraftInterface{
 					$this->maxNACKsAllowed[$id] = $nackIncr;
 				}
 				if(isset($this->maxACKsAllowed[$id])){
-					if($this->maxACKsAllowed[$id] < 65536){
-						++$this->maxACKsAllowed[$id];
-					}
+					$this->maxACKsAllowed[$id] += 1;
 				}else{
 					$this->maxACKsAllowed[$id] = 1;
 				}
